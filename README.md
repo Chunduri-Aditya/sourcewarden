@@ -227,3 +227,7 @@ node .codex/hooks/security-gate.mjs --repository-check
 - Code, Data Table, and Execute Workflow nodes pass the static scanner only through an exact externally signed capability approval bound to the reviewed artifact and integrated snapshot.
 
 The security agent is defense in depth, not a mathematical guarantee against prompt injection. The local sandbox protects `.codex` controls, and this project explicitly disables known inherited child MCP/app surfaces, but higher-precedence settings can still disable project hooks. Production-grade assurance requires a managed hook and external broker, separate module worktrees or containers, an immutable merge gate, a non-production n8n instance without production credentials, and network egress controls outside the agents' writable environment.
+
+## How this was built
+
+Built with AI coding agents as a supporting tool. The architecture, the thinking and the planning are mine.

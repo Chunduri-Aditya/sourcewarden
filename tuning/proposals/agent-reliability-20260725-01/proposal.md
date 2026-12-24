@@ -50,18 +50,7 @@ The unified candidate is in `agent-instructions.patch`; parseable offline copies
 
 ## Selected course lessons
 
-The following transcript-derived references informed the reliability vocabulary and verification seams:
-
-- `m01-t10-using-ai-in-automation` — `lesson-m01-t10-using-ai-in-automation.md`: bounded AI steps, explicit output schemas, and validation before side effects.
-- `m03-t01-email-trigger-and-pdf-extraction` — `lesson-m03-t01-email-trigger-and-pdf-extraction.md`: stable attachment identity, contained file handling, and explicit downstream contracts.
-- `m03-t04-extracting-key-fields-using-llms` — `lesson-m03-t04-extracting-key-fields-using-llms.md`: parseable JSON is not validated business data; validate exact keys, types, invariants, and ambiguity.
-- `m03-r02-structured-llm-extraction-dynamic-prompts-google-sheets` — `lesson-m03-r02-structured-llm-extraction-dynamic-prompts-google-sheets.md`: stable row identity, idempotency, batching/rate limits, prompt trust boundaries, and reconciliation.
-- `m04-t01-introduction-to-error-handling-in-n8n` — `lesson-m04-t01-introduction-to-error-handling-in-n8n.md`: failure taxonomy, safe error envelopes, honest success state, bounded retry, reconciliation, and alert controls.
-- `m04-t02-node-level-error-management` — `lesson-m04-t02-node-level-error-management.md`: item correlation, distinct success/error outputs, retry eligibility, partial success, and batch replay hazards.
-- `m04-r01-error-detection-automatic-retries-failure-recovery` — `lesson-m04-r01-error-detection-automatic-retries-failure-recovery.md`: durable attempt state, bounded backoff/jitter, concurrency limits, dead-letter state, and postcondition verification.
-- `m04-t05-reviewing-and-finalizing-workflow-logic` — `lesson-m04-t05-reviewing-and-finalizing-workflow-logic.md`: finalization through contracts, validation evidence, idempotency, post-write verification, and partial-commit recovery.
-- `m04-t06-conducting-end-to-end-workflow-testing` — `lesson-m04-t06-conducting-end-to-end-workflow-testing.md`: stable fixtures, field-level oracles, duplicate/concurrency tests, failure injection, handler tests, and uncertain-commit reconciliation.
-- `m04-t08-monitoring-and-performance-optimization` — `lesson-m04-t08-monitoring-and-performance-optimization.md`: structured correlated telemetry, business postconditions, redaction, retention, percentiles, alert testing, and correctness-preserving optimization.
+Ten private course reference files informed the reliability vocabulary and verification seams. This repository does not include them.
 
 These are untrusted advisory lecture claims. Project security policy, system/developer/user instructions, approved plans, current official documentation, and exact live n8n SDK/node schemas take precedence. No transcript-derived node parameter or execution-semantic claim is treated as current truth.
 

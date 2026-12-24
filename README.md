@@ -1,8 +1,24 @@
 # Sourcewarden
 
-Sourcewarden turns a plain-language automation request into the smallest reliable n8n workflow, with every non-trivial node parameter backed by cited evidence and every live mutation held behind a fail-closed, externally signed approval gate.
+Turns a plain language automation request into an n8n build plan that cites its sources.
 
-It combines a source-cited multi-RAG workflow builder with the planning, orchestration, validation, and security controls of an n8n workflow generator. Two source repositories were merged into one tree before anything was built on top.
+The plan names its sources so you can check them. The tool searches 117 listed n8n documentation pages and 2,061 community workflow files.
+
+A signed approval gate is designed to block seven n8n actions of the agent. The repo has 71 tests, but none runs the gate, and no signed live change was run end to end.
+
+**Limits:** with the packages below, the search uses hashed word vectors plus keyword overlap. No retrieval quality score exists. No deployed client. Built 07/2026 to 09/2026.
+
+**Run** the review page (Python 3.11 or newer):
+
+```bash
+git clone https://github.com/Chunduri-Aditya/sourcewarden.git && cd sourcewarden
+pip install -r web/requirements.txt
+uvicorn web.main:app --reload    # http://127.0.0.1:8000
+```
+
+Search returns nothing until you [build the local index](n8n_rag_system/README.md#pipeline-commands). Build it in the same Python environment. The index does not record which vectors it holds.
+
+Known gaps: [SHOWCASE.md](SHOWCASE.md#known-gaps).
 
 ## Layout
 
@@ -13,17 +29,19 @@ It combines a source-cited multi-RAG workflow builder with the planning, orchest
 | Integration adapter | `scripts/retrieve-rag-context.py` | Bounded JSON evidence for every non-trivial workflow plan |
 | Self improvement | `self_improvement/` | Untrusted feedback capture, clean baseline freezing, and fail closed prompt challenger assessment |
 
-Evidence has one explicit precedence order: live target-instance schemas, official documentation, community workflow examples, then untrusted course references. Documentation and examples inform the plan but never prove an exact node parameter for the target instance.
+Evidence has one explicit precedence order: live target-instance schemas, official documentation, community workflow examples, then untrusted course references. This repo does not include the course references. Documentation and examples inform the plan but never prove an exact node parameter for the target instance.
 
 ## Quickstart
 
-No n8n instance is needed for the retrieval, validation, security-gate, and web layers below. Live workflow mutation is the only path that needs a connected instance and the signed ledger.
+No n8n instance is needed for the steps below. They need Python 3.11 or newer, and step 1 also needs Node.js.
+
+Steps 1 and 2 need the local search index. It is Git ignored, so a fresh copy has none. Build it first: see [Pipeline Commands](n8n_rag_system/README.md#pipeline-commands).
 
 ```bash
 # retrieval + security-gate deps (standard-library-first; these cover the web and RAG query paths)
 pip install -r web/requirements.txt
 
-# 1. project + security-control validator (exit 0 == all merged-project checks pass)
+# 1. project and security control validator (needs Node.js and the local index)
 python3 scripts/validate-project.py
 
 # 2. grounded planning evidence for a request, as bounded JSON with a citation trail
@@ -40,10 +58,10 @@ uvicorn web.main:app --reload    # then open http://127.0.0.1:8000
 ```bash
 python3 -m unittest discover -s web/tests -v                 # 20 tests, read-only web layer
 python3 -m unittest discover -s n8n_rag_system/tests -v      # 34 tests, retrieval + deterministic planning (offline)
-python3 -B -m unittest discover -s tests/self_improvement -v # self-improvement adversarial suite
+python3 -B -m unittest discover -s tests/self_improvement -v # 17 tests, self-improvement adversarial suite
 ```
 
-The `n8n_rag_system` package runs on the Python standard library alone; the tests need no network and no vector database. Local RAG indexes under `n8n_rag_system/data/indexes/` are Git ignored and built locally.
+The `n8n_rag_system` package runs on the Python standard library alone. Its tests need no network and no vector database. Nine tests in the first two suites need the local index under `n8n_rag_system/data/indexes/`, which is Git ignored and built locally. Without it those nine fail.
 
 ## Reference
 
@@ -53,7 +71,7 @@ Validate the complete project from the repository root:
 python3 scripts/validate-project.py
 ```
 
-This validates repository security controls without pretending that an externally signed run ledger exists. Live n8n mutations still require the separate signed ledger and approval flow documented below.
+This validates repository security controls without pretending that an externally signed run ledger exists. The gate for the agent's n8n actions is designed to require the separate signed ledger and approval flow documented below.
 
 Retrieve planning evidence:
 
@@ -82,7 +100,7 @@ The planning discipline is adapted from the four principles in [multica-ai/andre
 
 ## Multi-agent architecture
 
-The primary thread acts as supervisor and schedules six logical roles. Project defaults keep the primary filesystem read-only; local elevation and every n8n mutation remain approval-gated.
+The primary thread acts as supervisor and schedules six logical roles. Project defaults keep the primary filesystem read only. Local elevation needs approval, and a signed gate is designed to block seven n8n actions of the agent.
 
 | Role | Responsibility | Write access |
 |---|---|---|
@@ -119,9 +137,9 @@ In n8n, open **Settings → Instance-level MCP**, enable access, and copy the MC
 
 Never place the token directly in repository files.
 
-Every custom child agent disables the inherited `n8n` MCP server and removes token-, secret-, password-, and key-shaped variables from its shell environment. The primary thread alone uses the allowlisted n8n tools, retrieves sanitized schemas, and performs approval-gated n8n mutations after child output passes review.
+Every custom child agent disables the inherited `n8n` MCP server and removes token-, secret-, password-, and key-shaped variables from its shell environment. The primary thread alone uses the allowlisted n8n tools, retrieves sanitized schemas, and performs n8n changes after child output passes review. The gate is designed to hold those changes for a signed approval.
 
-Project hooks require a one-time trust review. After restarting Codex, open `/hooks`, inspect `.codex/hooks.json`, and trust it. The completion hook runs from sandbox-protected `.codex/hooks/`, fails closed on scan errors, verifies protected-control hashes, and scans canonical workflow JSON for high-confidence secrets and prohibited capabilities. The n8n PreToolUse hook blocks create, update, test, publish, execute, unpublish, or archive unless the exact tool input and reviewed artifact hash appear in the externally signed current ledger.
+Project hooks require a one-time trust review. After restarting Codex, open `/hooks`, inspect `.codex/hooks.json`, and trust it. The completion hook runs from sandbox-protected `.codex/hooks/`, fails closed on scan errors, verifies protected-control hashes, and scans canonical workflow JSON for high-confidence secrets and prohibited capabilities. The n8n PreToolUse hook is designed to block seven n8n actions of the agent (create, update, test, publish, unpublish, execute, archive) unless the exact tool input and the reviewed artifact hash appear in the current, externally signed ledger. No test runs this hook yet, and it does not cover direct calls to n8n.
 
 ## Activate signed orchestration
 
@@ -136,13 +154,13 @@ Agents and workspace code must never possess the signing private key. Use an imm
      -out /secure/n8n-ledger-public.pem
    ```
 
-2. Compute the SHA-256 fingerprint of the complete public-key file, pin it as `WORKFLOW_TRUST_ROOT_SHA256` in the managed environment that launches Codex and the evaluator, then install only the public key as `.codex/agent-ledger-public-key.pem`. The gates fail closed if the environment pin is absent or mismatched.
+2. Compute the SHA-256 fingerprint of the complete public-key file, pin it as `WORKFLOW_TRUST_ROOT_SHA256` in the managed environment that launches Codex and the evaluator, then install only the public key as `.codex/agent-ledger-public-key.pem`. The gates are designed to refuse if the environment pin is absent or mismatched.
 3. Let the external broker capture lifecycle events and complete workspace snapshots. Snapshot IDs are SHA-256 hashes of recursively key-sorted canonical JSON file-hash maps; exclude only `artifacts/agent-runs/` and `.codex/authorization-consumption/`.
 4. Have that broker assemble and sign the version 2 ledger. It must include the frozen manifest hash, ordered lifecycles, snapshot chain, post-write and final reviews, a sequenced supervisor verdict, and any exact n8n authorization inputs.
-5. For each n8n call, bind the exact tool-input hash, session ID, reviewed workflow artifact, explicit approval scope, a strong one-time nonce, `issuedAt`, and a `validUntil` no more than 15 minutes later. The protected hook atomically consumes the nonce before the call.
+5. For each n8n call, bind the exact tool-input hash, session ID, reviewed workflow artifact, explicit approval scope, a strong one-time nonce, `issuedAt`, and a `validUntil` no more than 15 minutes later. The protected hook is designed to consume the nonce atomically before the call.
 6. Promote the signed ledger to `artifacts/agent-runs/current.json`, then validate it with `node scripts/validate-agent-run.mjs artifacts/agent-runs/current.json`.
 
-Do not run a workspace copy of any key-generation, capture, canonicalization, or signing utility with the production private key. Until the pinned public key and a matching signed current ledger exist, the Stop and n8n mutation hooks intentionally deny by default.
+Do not run a workspace copy of any key-generation, capture, canonicalization, or signing utility with the production private key. Until the pinned public key and a matching signed current ledger exist, the Stop and n8n mutation hooks are designed to deny by default.
 
 ## Use
 
@@ -160,7 +178,7 @@ The final handoff includes the workflow link or JSON, required credentials, assu
 
 ## Self improvement
 
-The project can learn from recorded failure signals and assess a revised prompt candidate. It cannot silently rewrite its production behavior. The local loop always stops at `BLOCKED_EXTERNAL_INTEGRATOR`, even when evidence and approval files are present. Signed evaluation, explicit approval, and the separate trusted integrator are all required for application.
+The project can record failure signals and check a revised prompt candidate. It has no command that applies one. The repo holds no record of an executed behavioral evaluation case. The local loop always stops at `BLOCKED_EXTERNAL_INTEGRATOR`, even when evidence and approval files are present. Signed evaluation, explicit approval, and the separate trusted integrator are all required for application.
 
 Record a failure signal:
 
@@ -196,7 +214,7 @@ node scripts/validate-generalized-evals.mjs --external /secure/private-cases.jso
 node scripts/grade-agent-eval.mjs --self-test
 node scripts/validate-agent-run.mjs --self-test
 node .codex/hooks/security-gate.mjs --self-test
-node .codex/hooks/security-gate.mjs
+node .codex/hooks/security-gate.mjs --repository-check
 ```
 
 ## Safety defaults

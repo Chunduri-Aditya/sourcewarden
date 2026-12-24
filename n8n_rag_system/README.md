@@ -28,7 +28,7 @@ The system uses six separate RAG indexes:
 ## Install
 
 ```bash
-cd /Users/chunduri/Documents/n8n_workflow_builder/n8n_rag_system
+cd n8n_rag_system
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -42,7 +42,6 @@ The package can run basic tests and hash-based retrieval with only the Python st
 - `OPENAI_API_KEY`: enables OpenAI embeddings when set.
 - `OPENAI_EMBEDDING_MODEL`: defaults to `text-embedding-3-small`.
 - `LOCAL_EMBEDDING_MODEL`: defaults to `sentence-transformers/all-MiniLM-L6-v2`.
-- `N8N_RAG_INDEX_DIR`: defaults to `data/indexes`.
 - `N8N_RAG_TOP_K`: defaults to `5`.
 
 Embedding provider order:

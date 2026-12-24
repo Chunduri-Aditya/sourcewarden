@@ -8,7 +8,8 @@ __pycache__/
 .venv/
 n8n_rag_system/data/
 
-# Private course source material. Commit only paraphrased skill references.
+# Private course source material and course summary files. Never commit them.
+.agents/skills/integrate-n8n-course/references/
 knowledge/course-transcripts/inbox/
 knowledge/course-transcripts/raw/
 knowledge/course-transcripts/metadata/

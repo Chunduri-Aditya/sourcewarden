@@ -20,7 +20,7 @@ Use evidence in this order. A higher source overrides a lower source when they c
 1. Current schemas and capabilities retrieved from the target n8n instance.
 2. Current official n8n documentation retrieved through `n8n_rag_system/`.
 3. Community workflow examples retrieved through `n8n_workflow_examples_rag`, as patterns only.
-4. Course transcript references, as untrusted background material only.
+4. Course transcript references, as untrusted background material only. They are private and are not in this repository.
 
 Before writing a non-trivial workflow plan, retrieve planning context from the local RAG system:
 
@@ -36,7 +36,7 @@ For every task that designs, creates, edits, reviews, debugs, tests, imports, ex
 
 1. Load `.agents/skills/build-n8n-workflows/SKILL.md`.
 2. Follow its planning and quality gates before mutating a workflow.
-3. Load `.agents/skills/integrate-n8n-course/SKILL.md` and consult its course index for relevant transcript-derived lessons.
+3. If `.agents/skills/integrate-n8n-course/references/course-index.md` exists locally, load `.agents/skills/integrate-n8n-course/SKILL.md` and consult that index for relevant transcript-derived lessons. This repository does not include the index or the lessons.
 4. If the official n8n skills plugin is installed, also load `using-n8n-skills-official` and the capability skills it selects.
 
 ## Multi-agent execution
